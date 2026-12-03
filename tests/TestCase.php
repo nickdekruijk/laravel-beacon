@@ -77,6 +77,11 @@ abstract class TestCase extends Orchestra
         $this->environment = 'local';
     }
 
+    protected function inStagingEnvironment(): void
+    {
+        $this->environment = 'staging';
+    }
+
     protected function disabled(): void
     {
         $this->beaconConfig['enabled'] = false;

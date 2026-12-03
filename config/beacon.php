@@ -19,12 +19,14 @@ return [
     | Environments
     |--------------------------------------------------------------------------
     |
-    | Exceptions are only reported in these environments. A bug you make while
-    | developing is on your screen already.
+    | Exceptions and queries are only reported in these environments. A bug you
+    | make while developing is on your screen already, but on staging nobody is
+    | watching the screen when it goes wrong. Every report says which
+    | environment it came from.
     |
     */
 
-    'environments' => ['production'],
+    'environments' => ['production', 'staging'],
 
     /*
     |--------------------------------------------------------------------------
@@ -93,8 +95,8 @@ return [
     | Queries
     |--------------------------------------------------------------------------
     |
-    | Off by default. Set BEACON_QUERIES=true to have the site report a query
-    | that takes at least this many milliseconds, and a query that runs at
+    | On by default, BEACON_QUERIES=false switches it off. The site reports a
+    | query that takes at least this many milliseconds, and a query that runs at
     | least this many times in one request or queued job (an N+1). A repeated
     | query is only worth a report when its runs took this many milliseconds
     | together: six runs of a third of a millisecond cost nobody anything. The
@@ -106,7 +108,7 @@ return [
     */
 
     'queries' => [
-        'enabled' => env('BEACON_QUERIES', false),
+        'enabled' => env('BEACON_QUERIES', true),
         'slow_ms' => env('BEACON_SLOW_QUERY_MS', 200),
         'repeats' => env('BEACON_QUERY_REPEATS', 5),
         'repeats_ms' => env('BEACON_QUERY_REPEATS_MS', 50),

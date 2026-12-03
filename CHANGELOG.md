@@ -5,6 +5,13 @@ All notable changes to `nickdekruijk/laravel-beacon` are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-03
+
+### Changed
+
+- Reports in `staging` as well as in `production` by default. On staging nobody is watching the screen when something goes wrong, and every report already says which environment it came from. Publish the config to go back to `['production']`.
+- Slow and repeated queries are reported by default. `BEACON_QUERIES=false` switches it off.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added

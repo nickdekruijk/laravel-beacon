@@ -151,7 +151,7 @@ Every key is always present. A value the package does not have is `null`. A stri
 |---|---|---|---|
 | `path` | string | 1000 | `base_path()`, as it is. On a zero-downtime deploy this is the release directory. |
 | `host` | string or `null` | 255 | The host of `APP_URL`. A label, not an identity. |
-| `environment` | string | 50 | `APP_ENV`. |
+| `environment` | string | 50 | `APP_ENV`. With the default `beacon.environments` this is `production` or `staging`: a staging site on the same server as its production site sends from the same address, so this field is what tells them apart. |
 | `php` | string | 30 | `PHP_VERSION`. |
 | `laravel` | string | 30 | The version of the framework. |
 | `beacon` | string or `null` | 30 | The version of this package. |

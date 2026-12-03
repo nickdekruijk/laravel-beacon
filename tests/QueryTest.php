@@ -64,6 +64,11 @@ class QueryTest extends TestCase
         $this->beaconConfig['queries.enabled'] = true;
     }
 
+    protected function notWatchingQueries(): void
+    {
+        $this->beaconConfig['queries.enabled'] = false;
+    }
+
     /**
      * A query as Laravel announces it, without a database that has to be slow for real.
      *
@@ -74,7 +79,16 @@ class QueryTest extends TestCase
         event(new QueryExecuted($sql, $bindings, $milliseconds, DB::connection()));
     }
 
-    public function test_queries_are_not_watched_unless_it_is_switched_on(): void
+    public function test_queries_are_watched_by_default(): void
+    {
+        $this->get('report');
+        $this->app->terminate();
+
+        $this->assertSame('query', $this->lastReport()['type']);
+    }
+
+    #[DefineEnvironment('notWatchingQueries')]
+    public function test_queries_are_not_watched_when_it_is_switched_off(): void
     {
         $this->get('orders');
         $this->get('report');

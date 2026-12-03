@@ -65,6 +65,7 @@ class SendingTest extends TestCase
             'BEACON_REQUEST_HEADERS' => 'false',
             'BEACON_REQUEST_IP' => 'none',
             'BEACON_FILTERED_FIELDS' => 'bsn,geboortedatum',
+            'BEACON_QUERIES' => 'false',
         ];
 
         foreach ($variables as $name => $value) {
@@ -83,10 +84,27 @@ class SendingTest extends TestCase
         $this->assertSame('https://dashboard.voorbeeld.test/beacon', $config['url']);
         $this->assertSame('a-dashboard-token', $config['token']);
         $this->assertSame(['query' => false, 'body' => false, 'headers' => false, 'ip' => 'none', 'filtered_fields' => 'bsn,geboortedatum'], $config['request']);
+        $this->assertFalse($config['queries']['enabled']);
+    }
+
+    public function test_it_reports_in_production_and_staging_by_default(): void
+    {
+        $config = require __DIR__.'/../config/beacon.php';
+
+        $this->assertSame(['production', 'staging'], $config['environments']);
+        $this->assertTrue($config['queries']['enabled']);
+    }
+
+    #[DefineEnvironment('inStagingEnvironment')]
+    public function test_staging_reports_and_says_so(): void
+    {
+        $report = $this->report(new RuntimeException('Boom on staging'));
+
+        $this->assertSame('staging', $report['site']['environment']);
     }
 
     #[DefineEnvironment('inLocalEnvironment')]
-    public function test_nothing_is_reported_outside_production(): void
+    public function test_nothing_is_reported_outside_production_and_staging(): void
     {
         report(new RuntimeException('Boom'));
         $this->app->terminate();

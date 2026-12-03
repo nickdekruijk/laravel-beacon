@@ -22,7 +22,7 @@ php artisan beacon:test
 
 It hooks into Laravel's exception handler. Whatever Laravel reports, Beacon posts as JSON: no 404s, no validation errors, nothing from `dontReport()`. The exception is still logged as before, and other reporters still get it.
 
-- **Only in production.** Other environments report nothing.
+- **Only in production and staging.** Other environments report nothing: a bug you make while developing is on your screen already. Every report says which environment it came from.
 - **After the response.** During a web request the report goes out when the response is already on its way. A command or a queued job sends at once.
 - **Never in the way.** A dashboard that is slow, down or says no costs at most two seconds of a PHP worker and never an exception of its own.
 - **At most 20 a minute.** A site in a loop throws the same exception thousands of times. The rest is dropped.
@@ -47,14 +47,14 @@ Cookies, the `Authorization` header, the session, file contents and the argument
 
 ### Slow and repeated queries
 
-Off by default. With `BEACON_QUERIES=true` the site also reports:
+On by default, `BEACON_QUERIES=false` switches it off. The site also reports:
 
 - a query that takes 200 ms or more;
 - a query that runs 5 times or more in one request or queued job, which is nearly always a relation loaded inside a loop (an N+1). Only when those runs took 50 ms or more together: what costs nothing is not reported.
 
 The report has the query with its placeholders, never its values, how long it took or how often it ran, and the place in your code that asked for it. Each query is reported at most once an hour, and at most 5 query reports leave the site per minute, apart from the exceptions.
 
-Watching costs next to nothing: a query is counted by its text, and the stack trace is only taken for a query that is going to be reported. Switch it on for one site first to see how much it finds.
+Watching costs next to nothing: a query is counted by its text, and the stack trace is only taken for a query that is going to be reported.
 
 ### Content-Security-Policy reports
 
@@ -91,7 +91,7 @@ php artisan vendor:publish --tag=beacon-config
 | `BEACON_REQUEST_HEADERS` | `true` | Send the headers on the list. |
 | `BEACON_REQUEST_IP` | `anonymized` | `anonymized`, `full` or `none`. Anything else counts as `anonymized`. |
 | `BEACON_FILTERED_FIELDS` | empty | Extra field names to mask, comma separated: `bsn,geboortedatum`. |
-| `BEACON_QUERIES` | `false` | Report slow and repeated queries. |
+| `BEACON_QUERIES` | `true` | Report slow and repeated queries. |
 | `BEACON_SLOW_QUERY_MS` | `200` | A query is slow from this many milliseconds. |
 | `BEACON_QUERY_REPEATS` | `5` | A query is repeated from this many runs in one request or job. |
 | `BEACON_QUERY_REPEATS_MS` | `50` | A repeated query is reported from this many milliseconds for all its runs together. |

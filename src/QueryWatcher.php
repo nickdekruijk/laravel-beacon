@@ -17,7 +17,7 @@ use Throwable;
  * reported. A slow query is reported at once. A repeated one is reported when the request or
  * job ends, with how often it ran in the end.
  *
- * Only switched on with BEACON_QUERIES. Nothing here may throw: a query that worked must never
+ * On unless BEACON_QUERIES is false. Nothing here may throw: a query that worked must never
  * fail because it was looked at.
  */
 class QueryWatcher

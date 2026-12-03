@@ -65,7 +65,7 @@ class Beacon
     public static function isActive(): bool
     {
         return (bool) config('beacon.enabled', true)
-            && app()->environment((array) config('beacon.environments', ['production']));
+            && app()->environment((array) config('beacon.environments', ['production', 'staging']));
     }
 
     /**

@@ -66,7 +66,7 @@ class TestCommand extends Command
             default => $this->components->error("The dashboard answered {$status}."),
         };
 
-        if (! config('beacon.enabled', true) || ! app()->environment((array) config('beacon.environments', ['production']))) {
+        if (! config('beacon.enabled', true) || ! app()->environment((array) config('beacon.environments', ['production', 'staging']))) {
             $this->components->warn('Beacon does not report here: it is switched off, or this environment is not one of beacon.environments.');
         }
 

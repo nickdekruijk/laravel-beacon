@@ -57,7 +57,7 @@ class ServiceProvider extends BaseServiceProvider
         if ($this->reports()) {
             $this->followContext($this->app->make('events'));
 
-            if (filter_var(config('beacon.queries.enabled', false), FILTER_VALIDATE_BOOLEAN)) {
+            if (filter_var(config('beacon.queries.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
                 $this->watchQueries($this->app->make('events'));
             }
         }
