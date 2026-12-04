@@ -80,6 +80,20 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Repository
+    |--------------------------------------------------------------------------
+    |
+    | Every report says which git remote the site was cloned from, read from
+    | .git/config, so the dashboard can find the sites of a repository. A user
+    | or token in it, and a query string, are left out. Set
+    | BEACON_REPOSITORY=false to send none.
+    |
+    */
+
+    'repository' => env('BEACON_REPOSITORY', true),
+
     'request' => [
         'query' => env('BEACON_REQUEST_QUERY', true),
         'body' => env('BEACON_REQUEST_BODY', true),

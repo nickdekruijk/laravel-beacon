@@ -5,6 +5,13 @@ All notable changes to `nickdekruijk/laravel-beacon` are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-04
+
+### Added
+
+- `site.repository` in every report: the git remote the site was cloned from, read from `.git/config` without running git (`origin`, or else the first remote). A user or token in the URL is left out, and so is a query string or fragment. A dashboard can find the sites of a repository with it; `null` without a `.git` directory.
+- `BEACON_REPOSITORY=false` sends no repository.
+
 ## [1.4.0] - 2026-12-03
 
 ### Changed

@@ -6,6 +6,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use LogicException;
+use Orchestra\Testbench\Attributes\DefineEnvironment;
 use PDOException;
 use RuntimeException;
 use Throwable;
@@ -66,6 +67,73 @@ class ReportTest extends TestCase
         $this->assertSame('production', $site['environment']);
         $this->assertSame(PHP_VERSION, $site['php']);
         $this->assertSame(app()->version(), $site['laravel']);
+    }
+
+    public function test_it_says_which_repository_the_site_was_cloned_from_without_its_credentials(): void
+    {
+        File::ensureDirectoryExists(base_path('.git'));
+        File::put(base_path('.git/config'), <<<'INI'
+            [core]
+            	repositoryformatversion = 0
+            [remote "upstream"]
+            	url = git@github.com:someone-else/webshop.git
+            [remote "origin"]
+            	url = https://nick:ghp_secret123@github.com/voorbeeld/webshop.git
+            	fetch = +refs/heads/*:refs/remotes/origin/*
+            [branch "main"]
+            	remote = origin
+            INI);
+
+        try {
+            $site = $this->report(new RuntimeException('Boom'))['site'];
+        } finally {
+            File::deleteDirectory(base_path('.git'));
+        }
+
+        $this->assertSame('https://github.com/voorbeeld/webshop.git', $site['repository']);
+        $this->assertStringNotContainsString('ghp_secret123', (string) json_encode($this->lastReport()));
+    }
+
+    public function test_a_query_string_or_fragment_of_the_remote_is_left_out(): void
+    {
+        File::ensureDirectoryExists(base_path('.git'));
+        File::put(base_path('.git/config'), "[remote \"origin\"]\n\turl = https://github.com/voorbeeld/webshop.git?access_token=ghp_secret456#main\n");
+
+        try {
+            $site = $this->report(new RuntimeException('Boom'))['site'];
+        } finally {
+            File::deleteDirectory(base_path('.git'));
+        }
+
+        $this->assertSame('https://github.com/voorbeeld/webshop.git', $site['repository']);
+    }
+
+    #[DefineEnvironment('withoutRepository')]
+    public function test_the_repository_can_be_switched_off(): void
+    {
+        File::ensureDirectoryExists(base_path('.git'));
+        File::put(base_path('.git/config'), "[remote \"origin\"]\n\turl = git@github.com:voorbeeld/webshop.git\n");
+
+        try {
+            $site = $this->report(new RuntimeException('Boom'))['site'];
+        } finally {
+            File::deleteDirectory(base_path('.git'));
+        }
+
+        $this->assertArrayHasKey('repository', $site);
+        $this->assertNull($site['repository']);
+    }
+
+    protected function withoutRepository(): void
+    {
+        $this->beaconConfig['repository'] = false;
+    }
+
+    public function test_a_site_without_git_sends_no_repository(): void
+    {
+        File::deleteDirectory(base_path('.git'));
+
+        $this->assertNull($this->report(new RuntimeException('Boom'))['site']['repository']);
     }
 
     public function test_it_says_what_was_thrown(): void

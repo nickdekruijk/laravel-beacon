@@ -29,7 +29,7 @@ It hooks into Laravel's exception handler. Whatever Laravel reports, Beacon post
 
 ### What it sends
 
-The class and message of the exception, the stack trace with paths relative to the site and the lines of code around each frame of your own code, what the application was doing (the route, the command or the queued job, the id of the user) and the request it happened in.
+The class and message of the exception, the stack trace with paths relative to the site and the lines of code around each frame of your own code, what the application was doing (the route, the command or the queued job, the id of the user) and the request it happened in. With it goes which site it is: its directory, host, environment, versions, and the git remote it was cloned from (from `.git/config`, without a user, token or query string; `BEACON_REPOSITORY=false` leaves it out).
 
 The request is scrubbed before it leaves the site:
 
@@ -90,6 +90,7 @@ php artisan vendor:publish --tag=beacon-config
 | `BEACON_REQUEST_BODY` | `true` | Send the body. |
 | `BEACON_REQUEST_HEADERS` | `true` | Send the headers on the list. |
 | `BEACON_REQUEST_IP` | `anonymized` | `anonymized`, `full` or `none`. Anything else counts as `anonymized`. |
+| `BEACON_REPOSITORY` | `true` | Send the git remote of the site, without a user, token or query string. |
 | `BEACON_FILTERED_FIELDS` | empty | Extra field names to mask, comma separated: `bsn,geboortedatum`. |
 | `BEACON_QUERIES` | `true` | Report slow and repeated queries. |
 | `BEACON_SLOW_QUERY_MS` | `200` | A query is slow from this many milliseconds. |

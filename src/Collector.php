@@ -67,6 +67,11 @@ class Collector
     private const REQUEST_LIMIT = 4096;
 
     /**
+     * The remote of the site, once read: false until then.
+     */
+    private string|false|null $repository = false;
+
+    /**
      * The Blade file a compiled view came from, by the path of the compiled file.
      *
      * @var array<string, ?string>
@@ -181,7 +186,52 @@ class Collector
             'php' => $this->cut(PHP_VERSION, 30),
             'laravel' => $this->cut($this->app->version(), 30),
             'beacon' => $this->cut($this->packageVersion(), 30),
+            'repository' => $this->cut($this->repository(), 255),
         ];
+    }
+
+    /**
+     * The remote the site was cloned from, so a dashboard can find the sites of a repository.
+     * Read from .git/config, once per process: no git command is run. Origin, or else the first
+     * remote. A user or token in the URL is left out, and so is a query string or fragment.
+     * Null without a .git directory, which a site deployed without git, or a release that was
+     * copied, does not have, and with BEACON_REPOSITORY=false.
+     */
+    private function repository(): ?string
+    {
+        if ($this->repository !== false) {
+            return $this->repository;
+        }
+
+        if (! filter_var($this->config('beacon.repository', true), FILTER_VALIDATE_BOOLEAN)) {
+            return $this->repository = null;
+        }
+
+        try {
+            $config = @file_get_contents($this->app->basePath('.git/config'));
+            $remotes = [];
+
+            if (is_string($config) && preg_match_all('/^\s*\[remote\s+"([^"]+)"\]\s*$(.*?)(?=^\s*\[|\z)/ms', $config, $sections, PREG_SET_ORDER)) {
+                foreach ($sections as $section) {
+                    if (preg_match('/^\s*url\s*=\s*(.+?)\s*$/m', $section[2], $url)) {
+                        $remotes[$section[1]] = $url[1];
+                    }
+                }
+            }
+
+            $url = $remotes['origin'] ?? (reset($remotes) ?: null);
+
+            if ($url === null) {
+                return $this->repository = null;
+            }
+
+            // No user or token before the host, and no query string or fragment after the path.
+            $url = preg_replace('#^([a-z][a-z0-9+.-]*://)[^@/]*@#i', '$1', $url) ?? $url;
+
+            return $this->repository = preg_replace('/[?#].*$/s', '', $url) ?? $url;
+        } catch (Throwable) {
+            return $this->repository = null;
+        }
     }
 
     private function packageVersion(): ?string

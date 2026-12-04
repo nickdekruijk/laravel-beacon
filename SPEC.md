@@ -40,7 +40,8 @@ The package never waits longer than `beacon.timeout` seconds (2 by default) and 
         "environment": "production",
         "php": "8.4.14",
         "laravel": "13.1.0",
-        "beacon": "1.0.0"
+        "beacon": "1.0.0",
+        "repository": "git@github.com:voorbeeld/webshop.git"
     },
     "exception": {
         "class": "ErrorException",
@@ -155,6 +156,7 @@ Every key is always present. A value the package does not have is `null`. A stri
 | `php` | string | 30 | `PHP_VERSION`. |
 | `laravel` | string | 30 | The version of the framework. |
 | `beacon` | string or `null` | 30 | The version of this package. |
+| `repository` | string or `null` | 255 | The git remote the site was cloned from: `origin`, or else the first remote in `.git/config`, read without running git. A user or token in the URL is left out, and so is a query string or fragment. `null` without a `.git` directory, and with `BEACON_REPOSITORY=false`. Since 1.5.0. |
 
 There is no key and no site id. A dashboard decides for itself which site this is: by the address the request came from, by `path`, by a token, or by a combination. It should not trust `host` or `path` any further than it trusts the sender.
 
@@ -231,7 +233,8 @@ Only sent by a site that has `BEACON_QUERIES` on. It goes to the same URL and ge
         "environment": "production",
         "php": "8.4.14",
         "laravel": "13.1.0",
-        "beacon": "1.0.0"
+        "beacon": "1.0.0",
+        "repository": "git@github.com:voorbeeld/webshop.git"
     },
     "query": {
         "kind": "repeated",
@@ -352,7 +355,8 @@ The example is `tests/Fixtures/csp-report.json`:
         "environment": "production",
         "php": "8.5.12",
         "laravel": "13.42.0",
-        "beacon": "1.3.0"
+        "beacon": "1.3.0",
+        "repository": "git@github.com:voorbeeld/webshop.git"
     },
     "csp": {
         "directive": "script-src-elem",
