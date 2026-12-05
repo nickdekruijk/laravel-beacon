@@ -4,9 +4,11 @@ namespace NickDeKruijk\Beacon\Tests;
 
 use Illuminate\Cache\NullStore;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Foundation\Http\HealthCheck;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use NickDeKruijk\Beacon\Health;
 use NickDeKruijk\Beacon\HealthCheckFailed;
@@ -26,9 +28,37 @@ class HealthTest extends TestCase
         $app['config']->set('queue.default', 'sync');
     }
 
+    /**
+     * The /up route as the framework defines it: a controller since Laravel 13, which also
+     * answers in JSON, and before that a closure in ApplicationBuilder::withRouting(), copied
+     * here without its view.
+     */
     protected function defineRoutes($router): void
     {
-        $router->get('up', HealthCheck::class);
+        if ($this->upSpeaksJson()) {
+            $router->get('up', HealthCheck::class);
+
+            return;
+        }
+
+        $router->get('up', function () {
+            $exception = null;
+
+            try {
+                Event::dispatch(new DiagnosingHealth);
+            } catch (\Throwable $e) {
+                report($e);
+
+                $exception = $e->getMessage();
+            }
+
+            return response('Application '.($exception ? 'experiencing problems' : 'up'), $exception ? 500 : 200);
+        });
+    }
+
+    private function upSpeaksJson(): bool
+    {
+        return class_exists(HealthCheck::class);
     }
 
     protected function tearDown(): void
@@ -170,8 +200,11 @@ class HealthTest extends TestCase
 
     public function test_up_answers_200_when_everything_passes(): void
     {
-        $this->getJson('up')->assertOk()->assertExactJson(['status' => 'up']);
         $this->get('up')->assertOk()->assertSee('Application up');
+
+        if ($this->upSpeaksJson()) {
+            $this->getJson('up')->assertOk()->assertExactJson(['status' => 'up']);
+        }
     }
 
     public function test_up_answers_500_and_reports_why_when_a_check_fails(): void
@@ -179,7 +212,7 @@ class HealthTest extends TestCase
         $this->useDatabaseQueue();
         $this->queueJob(minutesAgo: 20);
 
-        $this->getJson('up')->assertStatus(500)->assertExactJson(['status' => 'down']);
+        $this->get('up')->assertStatus(500)->assertSee('Application experiencing problems');
         $this->app->terminate();
 
         $report = $this->lastReport();
@@ -198,7 +231,7 @@ class HealthTest extends TestCase
         $this->useDatabaseQueue();
         $this->queueJob(minutesAgo: 20);
 
-        $this->getJson('up')->assertOk();
+        $this->get('up')->assertOk();
         $this->artisan('beacon:test')->expectsOutputToContain('switched off');
     }
 
