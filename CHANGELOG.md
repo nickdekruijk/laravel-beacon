@@ -5,6 +5,14 @@ All notable changes to `nickdekruijk/laravel-beacon` are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- Health checks on Laravel's `/up` route, through its `DiagnosingHealth` event: the default database connection, the default cache store, the directories Laravel writes to, and the database queue (a job that waited 15 minutes or more). A failing check makes `/up` answer 500 and reports a `HealthCheckFailed` with the cause. Each check skips what the site does not use, such as SQLite without its file, an `array` cache or a queue that is not the database one. In every environment.
+- `BEACON_HEALTH=false` switches them off, `BEACON_HEALTH_CHECKS` narrows the list, `BEACON_HEALTH_QUEUE_MINUTES` sets how long a job may wait (`0` switches the queue check off).
+- `beacon:test` shows what each health check says on the site.
+
 ## [1.5.0] - 2026-12-04
 
 ### Added

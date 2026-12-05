@@ -56,6 +56,19 @@ The report has the query with its placeholders, never its values, how long it to
 
 Watching costs next to nothing: a query is counted by its text, and the stack trace is only taken for a query that is going to be reported.
 
+### Health checks on /up
+
+Laravel answers `/up` with a 200 as soon as the site boots, also with a database that is down. With Beacon installed, `/up` also checks what the site uses, and answers 500, "Application experiencing problems", when something is broken. Laravel reports that exception, so the dashboard gets the cause along with the outage a monitor sees.
+
+| Check | Fails when | Skipped when |
+|---|---|---|
+| `database` | The default connection does not answer `select 1`. | There is no default connection, or it is SQLite without its file. |
+| `cache` | The default cache store does not keep a value. | The store is `array` or `null`. |
+| `storage` | The compiled views, `storage/logs` or the file sessions cannot be written to. | None of those directories exist. |
+| `queue` | A job on the database queue has waited 15 minutes or more for a worker. | The default queue is not `database`, it has no table, or `BEACON_HEALTH_QUEUE_MINUTES=0`. |
+
+It works in every environment, also where nothing is reported. `php artisan beacon:test` shows what each check says on this site, so a check that fails here shows up while installing rather than as an outage.
+
 ### Content-Security-Policy reports
 
 Browsers report the violations of a Content-Security-Policy themselves, to the address the policy names. The package gives the site that address: `POST /beacon/csp`, without CSRF or session. It answers at once with a `204`, leaves out what browser extensions cause and pages that are not of the site, takes out query strings and anything that looks like a token, counts the same violation on the same page instead of sending it every time, and sends the rest on to the dashboard after the response, from the server, the same way as an exception.
@@ -97,6 +110,9 @@ php artisan vendor:publish --tag=beacon-config
 | `BEACON_QUERY_REPEATS` | `5` | A query is repeated from this many runs in one request or job. |
 | `BEACON_QUERY_REPEATS_MS` | `50` | A repeated query is reported from this many milliseconds for all its runs together. |
 | `BEACON_CSP` | `true` | Send on the CSP reports browsers post to `/beacon/csp`. |
+| `BEACON_HEALTH` | `true` | Let `/up` check the database, cache, storage and queue. |
+| `BEACON_HEALTH_CHECKS` | `database,cache,storage,queue` | The checks `/up` runs, comma separated. |
+| `BEACON_HEALTH_QUEUE_MINUTES` | `15` | A job on the database queue may wait this long; `0` switches the queue check off. |
 
 ## Your own dashboard
 

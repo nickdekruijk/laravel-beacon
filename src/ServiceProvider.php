@@ -7,6 +7,7 @@ use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
@@ -53,6 +54,12 @@ class ServiceProvider extends BaseServiceProvider
         // Also where nothing is reported, so a policy that names it never gets a 404. The
         // controller sends nothing there.
         $this->loadRoutesFrom(__DIR__.'/../routes/csp.php');
+
+        // In every environment, also where nothing is reported: /up is asked by a monitor, not
+        // by the dashboard, and a broken database is as broken on a site that does not report.
+        if (filter_var(config('beacon.health.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
+            $this->app->make('events')->listen(DiagnosingHealth::class, [Health::class, 'handle']);
+        }
 
         if ($this->reports()) {
             $this->followContext($this->app->make('events'));

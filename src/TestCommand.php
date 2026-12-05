@@ -18,8 +18,10 @@ class TestCommand extends Command
 
     protected $description = 'Send a test exception to the Beacon dashboard and show what it answered';
 
-    public function handle(Collector $collector, Sender $sender, Beacon $beacon): int
+    public function handle(Collector $collector, Sender $sender, Beacon $beacon, Health $health): int
     {
+        $this->showHealth($health);
+
         $report = $collector->collect(new TestException('This is a test exception sent by `php artisan beacon:test`.'));
 
         if (Beacon::hasTransport()) {
@@ -71,5 +73,26 @@ class TestCommand extends Command
         }
 
         return $response->successful() ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * What /up would check here, so a check that fails on this site shows up while installing,
+     * not as an outage once a monitor asks /up.
+     */
+    private function showHealth(Health $health): void
+    {
+        if (! filter_var(config('beacon.health.enabled', true), FILTER_VALIDATE_BOOLEAN)) {
+            $this->components->twoColumnDetail('Health (/up)', 'switched off');
+
+            return;
+        }
+
+        foreach ($health->results() as $check => $result) {
+            $this->components->twoColumnDetail('Health: '.$check, match ($result) {
+                Health::OK => '<fg=green>ok</>',
+                Health::SKIPPED => '<fg=gray>skipped</>',
+                default => '<fg=red>'.e($result).'</>',
+            });
+        }
     }
 }

@@ -67,6 +67,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Repository
+    |--------------------------------------------------------------------------
+    |
+    | Every report says which git remote the site was cloned from, read from
+    | .git/config, so the dashboard can find the sites of a repository. A user
+    | or token in it, and a query string, are left out. Set
+    | BEACON_REPOSITORY=false to send none.
+    |
+    */
+
+    'repository' => env('BEACON_REPOSITORY', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Request data
     |--------------------------------------------------------------------------
     |
@@ -80,20 +94,6 @@ return [
     |
     */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Repository
-    |--------------------------------------------------------------------------
-    |
-    | Every report says which git remote the site was cloned from, read from
-    | .git/config, so the dashboard can find the sites of a repository. A user
-    | or token in it, and a query string, are left out. Set
-    | BEACON_REPOSITORY=false to send none.
-    |
-    */
-
-    'repository' => env('BEACON_REPOSITORY', true),
-
     'request' => [
         'query' => env('BEACON_REQUEST_QUERY', true),
         'body' => env('BEACON_REQUEST_BODY', true),
@@ -102,6 +102,27 @@ return [
 
         // Extra field names to mask, on top of the built-in list: comma separated.
         'filtered_fields' => env('BEACON_FILTERED_FIELDS', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Health
+    |--------------------------------------------------------------------------
+    |
+    | Laravel answers /up with a 200 as soon as the site boots. With this on,
+    | /up also checks what the site uses, and answers 500 when something is
+    | broken: the default database connection, the default cache store, the
+    | directories Laravel writes to, and the database queue (a job that waited
+    | longer than queue_minutes; 0 switches that check off). A check skips what
+    | the site does not use. BEACON_HEALTH_CHECKS narrows the list, comma
+    | separated: "database,storage".
+    |
+    */
+
+    'health' => [
+        'enabled' => env('BEACON_HEALTH', true),
+        'checks' => env('BEACON_HEALTH_CHECKS', 'database,cache,storage,queue'),
+        'queue_minutes' => env('BEACON_HEALTH_QUEUE_MINUTES', 15),
     ],
 
     /*
