@@ -50,7 +50,7 @@ Cookies, the `Authorization` header, the session, file contents and the argument
 On by default, `BEACON_QUERIES=false` switches it off. The site also reports:
 
 - a query that takes 200 ms or more;
-- a query that runs 5 times or more in one request or queued job, which is nearly always a relation loaded inside a loop (an N+1). Only when those runs took 50 ms or more together: what costs nothing is not reported.
+- a query that runs 5 times or more in one request or queued job, which is nearly always a relation loaded inside a loop (an N+1). Only when those runs took 100 ms or more together: what costs nothing is not reported.
 
 The report has the query with its placeholders, never its values, how long it took or how often it ran, and the place in your code that asked for it. Each query is reported at most once an hour, and at most 5 query reports leave the site per minute, apart from the exceptions.
 
@@ -108,7 +108,7 @@ php artisan vendor:publish --tag=beacon-config
 | `BEACON_QUERIES` | `true` | Report slow and repeated queries. |
 | `BEACON_SLOW_QUERY_MS` | `200` | A query is slow from this many milliseconds. |
 | `BEACON_QUERY_REPEATS` | `5` | A query is repeated from this many runs in one request or job. |
-| `BEACON_QUERY_REPEATS_MS` | `50` | A repeated query is reported from this many milliseconds for all its runs together. |
+| `BEACON_QUERY_REPEATS_MS` | `100` | A repeated query is reported from this many milliseconds for all its runs together. |
 | `BEACON_CSP` | `true` | Send on the CSP reports browsers post to `/beacon/csp`. |
 | `BEACON_HEALTH` | `true` | Let `/up` check the database, cache, storage and queue. |
 | `BEACON_HEALTH_CHECKS` | `database,cache,storage,queue` | The checks `/up` runs, comma separated. |

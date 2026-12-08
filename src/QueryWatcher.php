@@ -91,7 +91,7 @@ class QueryWatcher
         foreach ($queries as $sql => $seen) {
             // Often, but for next to nothing: not worth a report, and not a reason to stay
             // silent about it for an hour either.
-            if ($seen['report'] === null || $seen['milliseconds'] < (float) $this->config('repeats_ms', 50)) {
+            if ($seen['report'] === null || $seen['milliseconds'] < (float) $this->config('repeats_ms', 100)) {
                 continue;
             }
 

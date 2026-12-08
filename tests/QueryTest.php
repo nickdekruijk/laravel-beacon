@@ -64,6 +64,12 @@ class QueryTest extends TestCase
         $this->beaconConfig['queries.enabled'] = true;
     }
 
+    protected function watchingQueriesFrom50Ms(): void
+    {
+        $this->watchingQueries();
+        $this->beaconConfig['queries.repeats_ms'] = 50;
+    }
+
     protected function notWatchingQueries(): void
     {
         $this->beaconConfig['queries.enabled'] = false;
@@ -161,6 +167,25 @@ class QueryTest extends TestCase
         $this->app->terminate();
 
         $this->assertSame([], $this->reports());
+    }
+
+    #[DefineEnvironment('watchingQueries')]
+    public function test_a_repeated_query_is_reported_from_100_ms_together_by_default(): void
+    {
+        // 15 runs of 5 ms: often enough, but 75 ms together.
+        $this->get('orders?orders=15');
+        $this->app->terminate();
+
+        $this->assertSame([], $this->reports());
+    }
+
+    #[DefineEnvironment('watchingQueriesFrom50Ms')]
+    public function test_the_threshold_of_a_repeated_query_can_be_set_lower(): void
+    {
+        $this->get('orders?orders=15');
+        $this->app->terminate();
+
+        $this->assertSame(15, $this->lastReport()['query']['count']);
     }
 
     #[DefineEnvironment('watchingQueries')]
@@ -278,11 +303,11 @@ class QueryTest extends TestCase
         $job = new SyncJob($this->app, (string) json_encode(['displayName' => 'App\Jobs\SendReport', 'job' => 'x']), 'sync', 'default');
 
         event(new JobProcessing('sync', $job));
-        OrderList::customers(12);
+        OrderList::customers(25);
         event(new JobProcessed('sync', $job));
 
         $this->assertCount(1, $this->reports());
-        $this->assertSame(12, $this->lastReport()['query']['count']);
+        $this->assertSame(25, $this->lastReport()['query']['count']);
         $this->assertSame(['type' => 'queue', 'job' => 'App\Jobs\SendReport'], array_intersect_key($this->lastReport()['context'], ['type' => 1, 'job' => 1]));
     }
 

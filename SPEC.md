@@ -314,7 +314,7 @@ Only sent by a site that has `BEACON_QUERIES` on. It goes to the same URL and ge
 
 | Field | Type | Limit | Meaning |
 |---|---|---|---|
-| `kind` | string | | `slow`: one query took at least `beacon.queries.slow_ms` (200 by default). `repeated`: the same query ran at least `beacon.queries.repeats` times (5 by default) in one request or queued job, and those runs took at least `beacon.queries.repeats_ms` together (50 by default). |
+| `kind` | string | | `slow`: one query took at least `beacon.queries.slow_ms` (200 by default). `repeated`: the same query ran at least `beacon.queries.repeats` times (5 by default) in one request or queued job, and those runs took at least `beacon.queries.repeats_ms` together (100 by default). |
 | `sql` | string | 2000 | The query with its placeholders, made the same for every call (see below). Never the values. |
 | `connection` | string or `null` | 100 | The name of the database connection. |
 | `duration_ms` | number | | `slow`: how long the query took, in milliseconds. `repeated`: how long all its runs took together. |

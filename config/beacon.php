@@ -146,7 +146,7 @@ return [
         'enabled' => env('BEACON_QUERIES', true),
         'slow_ms' => env('BEACON_SLOW_QUERY_MS', 200),
         'repeats' => env('BEACON_QUERY_REPEATS', 5),
-        'repeats_ms' => env('BEACON_QUERY_REPEATS_MS', 50),
+        'repeats_ms' => env('BEACON_QUERY_REPEATS_MS', 100),
         'every' => 3600,
         'per_minute' => 5,
     ],

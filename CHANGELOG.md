@@ -5,6 +5,12 @@ All notable changes to `nickdekruijk/laravel-beacon` are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-08
+
+### Changed
+
+- A repeated query (an N+1) is reported once its runs took at least 100 ms together, instead of 50 ms. Most of what came in under that cost next to nothing. `BEACON_QUERY_REPEATS_MS=50` brings back the old threshold.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
