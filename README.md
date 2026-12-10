@@ -67,6 +67,8 @@ Laravel answers `/up` with a 200 as soon as the site boots, also with a database
 | `storage` | The compiled views, `storage/logs` or the file sessions cannot be written to. | None of those directories exist. |
 | `queue` | A job on the database queue has waited 15 minutes or more for a worker. | The default queue is not `database`, it has no table, or `BEACON_HEALTH_QUEUE_MINUTES=0`. |
 
+A waiting job is the exception: the pages of the site still work, so `/up` stays a 200 and the waiting queue is reported as an exception of its own, `QueueWaiting`, at most once an hour.
+
 It works in every environment, also where nothing is reported. `php artisan beacon:test` shows what each check says on this site, so a check that fails here shows up while installing rather than as an outage.
 
 ### Content-Security-Policy reports

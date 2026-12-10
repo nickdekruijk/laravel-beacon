@@ -111,11 +111,12 @@ return [
     |
     | Laravel answers /up with a 200 as soon as the site boots. With this on,
     | /up also checks what the site uses, and answers 500 when something is
-    | broken: the default database connection, the default cache store, the
-    | directories Laravel writes to, and the database queue (a job that waited
-    | longer than queue_minutes; 0 switches that check off). A check skips what
-    | the site does not use. BEACON_HEALTH_CHECKS narrows the list, comma
-    | separated: "database,storage".
+    | broken: the default database connection, the default cache store and the
+    | directories Laravel writes to. A job that waited longer than
+    | queue_minutes on the database queue is reported, while /up stays a 200;
+    | 0 switches that check off. A check skips what the site does not use.
+    | BEACON_HEALTH_CHECKS narrows the list, comma separated:
+    | "database,storage".
     |
     */
 

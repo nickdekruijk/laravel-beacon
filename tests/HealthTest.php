@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use NickDeKruijk\Beacon\Health;
 use NickDeKruijk\Beacon\HealthCheckFailed;
+use NickDeKruijk\Beacon\QueueWaiting;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
 
 class HealthTest extends TestCase
@@ -209,15 +210,58 @@ class HealthTest extends TestCase
 
     public function test_up_answers_500_and_reports_why_when_a_check_fails(): void
     {
-        $this->useDatabaseQueue();
-        $this->queueJob(minutesAgo: 20);
+        config()->set('database.connections.testing', ['driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 1, 'database' => 'x', 'username' => 'x', 'password' => 'x']);
+        DB::purge('testing');
 
         $this->get('up')->assertStatus(500)->assertSee('Application experiencing problems');
         $this->app->terminate();
 
         $report = $this->lastReport();
         $this->assertSame(HealthCheckFailed::class, $report['exception']['class']);
-        $this->assertSame('Health check failed. queue: The oldest job has waited 20 minutes; is the worker running?', $report['exception']['message']);
+        $this->assertStringStartsWith('Health check failed. database: QueryException: SQLSTATE[HY000] [2002]', $report['exception']['message']);
+    }
+
+    public function test_a_waiting_queue_is_reported_while_up_stays_200(): void
+    {
+        $this->useDatabaseQueue();
+        $this->queueJob(minutesAgo: 20);
+
+        $this->get('up')->assertOk()->assertSee('Application up');
+        $this->app->terminate();
+
+        $this->assertCount(1, $this->reports());
+        $this->assertSame(QueueWaiting::class, $this->lastReport()['exception']['class']);
+        $this->assertSame('The oldest job has waited 20 minutes; is the worker running?', $this->lastReport()['exception']['message']);
+    }
+
+    public function test_a_waiting_queue_is_reported_once_an_hour(): void
+    {
+        $this->useDatabaseQueue();
+        $this->queueJob(minutesAgo: 20);
+
+        $this->get('up');
+        $this->travel(59)->minutes();
+        $this->get('up');
+        $this->app->terminate();
+        $this->assertCount(1, $this->reports());
+
+        $this->travel(2)->minutes();
+        $this->get('up');
+        $this->app->terminate();
+        $this->assertCount(2, $this->reports());
+    }
+
+    public function test_a_queue_that_cannot_be_read_still_makes_up_fail(): void
+    {
+        config()->set('queue.default', 'database');
+        config()->set('queue.connections.database', ['driver' => 'database', 'connection' => 'gone', 'table' => 'jobs']);
+        config()->set('database.connections.gone', ['driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 1, 'database' => 'x', 'username' => 'x', 'password' => 'x']);
+
+        $this->get('up')->assertStatus(500);
+        $this->app->terminate();
+
+        $this->assertCount(1, $this->reports());
+        $this->assertStringStartsWith('Health check failed. queue: QueryException', $this->lastReport()['exception']['message']);
     }
 
     protected function healthSwitchedOff(): void

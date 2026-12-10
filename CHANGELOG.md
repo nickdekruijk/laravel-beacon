@@ -5,6 +5,12 @@ All notable changes to `nickdekruijk/laravel-beacon` are documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-10
+
+### Changed
+
+- A job that waits too long on the database queue no longer makes `/up` answer 500. Visitors notice nothing of a worker that stopped, while an uptime monitor called the whole site down. It is now reported as an exception of its own, `QueueWaiting`, at most once an hour. A queue that cannot be read, because its database is gone, still answers 500.
+
 ## [1.7.0] - 2026-12-08
 
 ### Changed

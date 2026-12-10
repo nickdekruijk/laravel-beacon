@@ -15,6 +15,9 @@ use Throwable;
  * 500, "Application experiencing problems", after reporting it. That report reaches the
  * dashboard like any other exception, so the cause of an outage sits next to it.
  *
+ * A job on the queue that nobody picks up is the exception: that is reported on its own, and /up
+ * stays a 200. Visitors notice nothing of it, so a monitor should not call the site down.
+ *
  * Each check leaves alone what the site does not use: no database configured, a cache that only
  * lives in memory, a queue that is not the database one. A site without those parts must not
  * turn red because of them.
@@ -27,12 +30,47 @@ class Health
 
     public const SKIPPED = 'skipped';
 
+    /**
+     * How long a waiting queue is not reported again, in seconds: a monitor asks /up every
+     * minute.
+     */
+    private const QUEUE_REPORT_EVERY = 3600;
+
+    /**
+     * The checks that could not be done at all, after results().
+     *
+     * @var list<string>
+     */
+    private array $broken = [];
+
     public function handle(DiagnosingHealth $event): void
     {
         $failed = array_filter($this->results(), fn (string $result) => ! in_array($result, [self::OK, self::SKIPPED], true));
 
+        // A job that waits is not an outage: the pages work, only the worker does not. A queue
+        // that could not be read is one, as its database is gone.
+        if (isset($failed['queue']) && ! in_array('queue', $this->broken, true)) {
+            $this->reportWaiting($failed['queue']);
+            unset($failed['queue']);
+        }
+
         if ($failed !== []) {
             throw HealthCheckFailed::because($failed);
+        }
+    }
+
+    /**
+     * Report a waiting queue like any other exception, at most once per QUEUE_REPORT_EVERY.
+     * Without a working cache it is left out, or every call of /up would report it again.
+     */
+    private function reportWaiting(string $problem): void
+    {
+        try {
+            if (Cache::add('beacon:health:queue', true, self::QUEUE_REPORT_EVERY)) {
+                report(new QueueWaiting($problem));
+            }
+        } catch (Throwable) {
+            // The cache check says what is wrong with it.
         }
     }
 
@@ -44,11 +82,13 @@ class Health
     public function results(): array
     {
         $results = [];
+        $this->broken = [];
 
         foreach ($this->enabledChecks() as $check) {
             try {
                 $results[$check] = $this->{$check}() ?? self::OK;
             } catch (Throwable $exception) {
+                $this->broken[] = $check;
                 $results[$check] = Str::limit(class_basename($exception).': '.$exception->getMessage(), 300);
             }
         }
